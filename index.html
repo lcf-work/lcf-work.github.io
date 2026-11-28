@@ -136,6 +136,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
 .bubble.out { animation: bubble-out .3s ease-in forwards; }
 @keyframes bubble-in { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
 @keyframes bubble-out { to { opacity: 0; transform: scale(.85); } }
+.sound { position: fixed; z-index: 3; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(10, 40, 55, .12); }
+.sound:hover { border-color: var(--accent); color: var(--accent); }
+.sound svg { width: 20px; height: 20px; }
+.sound[aria-pressed="true"] .off, .sound[aria-pressed="false"] .on { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .bubble.out { animation: none; }
   .hang, .hang .thread, .hang.ready.drop .thread, .sp-eyes { animation: none; }
@@ -237,13 +243,64 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
     </li>
   </ul>
 
-  <footer>© 2026 Chaofan Lv · poke Spidey and he bounces</footer>
+  <footer>© 2026 Chaofan Lv · poke Spidey and he bounces · his voice is an original AI voice made with <a href="https://github.com/SparkAudio/Spark-TTS">Spark-TTS</a> (CC BY-NC-SA 4.0), not any actor's</footer>
 </div>
+
+<button type="button" class="sound" id="sound" aria-pressed="true" aria-label="Spidey's voice is on">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+    <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+    <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+  </svg>
+</button>
 
 <script>
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LINES = ['Surprise!', 'Good neighbor Spidey!', 'Thwip!', 'Just hanging around.', 'Hang in there!', 'Spidey sense tingling!', 'Look, no hands!'];
-const POKED = ['Hey!', 'Whoa!', 'Surprise!', 'That tickles!', 'Thwip!'];
+const POKED = ['Hey hey!', 'Whoa, whoa!', 'Surprise!', 'That tickles!', 'Thwip!'];
+
+// ---- Spidey's voice: an original Spark-TTS voice (assets/spidey/*.mp3); "Thwip!" is a web-shooter sound.
+// Browsers only allow sound after the reader has clicked or pressed a key, so the first gesture unlocks a
+// Web Audio context and loads the clips; from then on every bubble speaks unless the speaker button mutes it.
+const VOICE = { 'Surprise!': 'surprise', 'Good neighbor Spidey!': 'good-neighbor-spidey', 'Thwip!': 'thwip',
+  'Just hanging around.': 'just-hanging-around', 'Hang in there!': 'hang-in-there', 'Spidey sense tingling!': 'spidey-sense-tingling',
+  'Look, no hands!': 'look-no-hands', 'Hey hey!': 'hey', 'Whoa, whoa!': 'whoa', 'That tickles!': 'that-tickles' };
+const soundBtn = document.getElementById('sound');
+let soundOn = true, ctx = null, pending = null;
+const buffers = {};
+try { soundOn = localStorage.getItem('spidey-sound') !== 'off'; } catch (e) { /* storage blocked: keep the default */ }
+function showSound() {
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.setAttribute('aria-label', soundOn ? "Spidey's voice is on" : "Spidey's voice is off");
+  soundBtn.title = soundOn ? "Mute Spidey" : "Let Spidey talk";
+}
+showSound();
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn; showSound();
+  try { localStorage.setItem('spidey-sound', soundOn ? 'on' : 'off'); } catch (e) { /* fine */ }
+  if (soundOn) say(document.querySelector('.hang.s-name'), 'Good neighbor Spidey!');
+});
+function unlock() {
+  if (ctx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ctx = new AC(); ctx.resume();
+  for (const name of new Set(Object.values(VOICE))) {
+    fetch(`assets/spidey/${name}.mp3`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((buf) => {
+      buffers[name] = buf;
+      if (pending && pending.name === name && performance.now() - pending.t < 1500) { pending = null; play(name); }
+    }).catch(() => { /* a missing clip just stays silent */ });
+  }
+}
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+function play(name) {
+  if (!soundOn || !ctx || !name) return;
+  if (ctx.state !== 'running') ctx.resume();
+  if (!buffers[name]) { pending = { name, t: performance.now() }; return; }
+  const src = ctx.createBufferSource(), gain = ctx.createGain();
+  src.buffer = buffers[name]; gain.gain.value = 0.9;
+  src.connect(gain).connect(ctx.destination); src.start();
+}
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const layer = document.createElement('div');
 layer.className = 'bubbles'; layer.setAttribute('aria-hidden', 'true');
@@ -263,6 +320,7 @@ function say(hang, text) {
   b.style.left = x + window.scrollX + 'px';
   b.style.top = headY - bh / 2 + window.scrollY + 'px';
   b.classList.add(right ? 'tail-left' : 'tail-right');
+  play(VOICE[text]);
   setTimeout(() => {
     delete hang.dataset.speaking;
     if (reduced) { b.remove(); return; }

@@ -1,0 +1,66 @@
+[
+ {
+  "k": 0,
+  "pitch_label": "high",
+  "f0_hz": 180.5,
+  "sec": 2.8,
+  "asr": "Surprise, on your good neighbor Spidey just hanging around.",
+  "match": 0.889
+ },
+ {
+  "k": 1,
+  "pitch_label": "high",
+  "f0_hz": 157.1,
+  "sec": 2.84,
+  "asr": "Surprise, I'm your good neighbor Spidey, just hanging around.",
+  "match": 1.0
+ },
+ {
+  "k": 2,
+  "pitch_label": "high",
+  "f0_hz": 155.3,
+  "sec": 3.18,
+  "asr": "Surprise, I'm your good neighbor Spidey, just hang around!",
+  "match": 0.889
+ },
+ {
+  "k": 3,
+  "pitch_label": "very_high",
+  "f0_hz": 287.4,
+  "sec": 2.86,
+  "asr": "Surprise! I'm your good neighbor Spidey, just hanging around!",
+  "match": 1.0
+ },
+ {
+  "k": 4,
+  "pitch_label": "high",
+  "f0_hz": 173.4,
+  "sec": 2.86,
+  "asr": "Surprise! I'm your good neighbor, Spidey. Just hangin' around.",
+  "match": 0.889
+ },
+ {
+  "k": 5,
+  "pitch_label": "high",
+  "f0_hz": 174.4,
+  "sec": 2.84,
+  "asr": "Surprise, I'm your good neighbor Spidey, just hanging around.",
+  "match": 1.0
+ },
+ {
+  "k": 6,
+  "pitch_label": "high",
+  "f0_hz": 150.0,
+  "sec": 2.82,
+  "asr": "Surprise, I'm your good neighbor, Spidey, just hanging around.",
+  "match": 1.0
+ },
+ {
+  "k": 7,
+  "pitch_label": "very_high",
+  "f0_hz": 280.0,
+  "sec": 2.76,
+  "asr": "Surprise on your good neighbor Spidey just hanging around.",
+  "match": 0.889
+ }
+]

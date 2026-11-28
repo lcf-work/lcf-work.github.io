@@ -13,3 +13,8 @@ GlanceGS/README.md
 .DS_Store
 __pycache__/
 *.pyc
+
+# 声音候选只在本地试听
+tools/spidey-voice/voices/*.mp3
+tools/spidey-voice/voices/*.wav
+tools/spidey-voice/lines/*.wav

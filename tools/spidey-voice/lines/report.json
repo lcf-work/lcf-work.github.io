@@ -1,0 +1,95 @@
+{
+ "voice": 0,
+ "lines": [
+  {
+   "text": "Surprise!",
+   "spoken": "Surprise!",
+   "slug": "surprise",
+   "asr": "Surprise.",
+   "match": 1.0,
+   "sec": 0.6,
+   "cand": 0
+  },
+  {
+   "text": "Good neighbor Spidey!",
+   "spoken": "Good neighbor Spidey!",
+   "slug": "good-neighbor-spidey",
+   "asr": "Good neighbor, Spidey.",
+   "match": 1.0,
+   "sec": 1.14,
+   "cand": 0
+  },
+  {
+   "text": "Thwip!",
+   "spoken": "Thwip! Thwip!",
+   "slug": "thwip",
+   "asr": "The whip.  Thwip.",
+   "match": 0.4,
+   "sec": 0.98,
+   "cand": 0
+  },
+  {
+   "text": "Just hanging around.",
+   "spoken": "Just hanging around.",
+   "slug": "just-hanging-around",
+   "asr": "just hanging around.",
+   "match": 1.0,
+   "sec": 1.08,
+   "cand": 1
+  },
+  {
+   "text": "Hang in there!",
+   "spoken": "Hang in there!",
+   "slug": "hang-in-there",
+   "asr": "Hang in there.",
+   "match": 1.0,
+   "sec": 0.66,
+   "cand": 0
+  },
+  {
+   "text": "Spidey sense tingling!",
+   "spoken": "Spidey sense tingling!",
+   "slug": "spidey-sense-tingling",
+   "asr": "Spidey sense tingling.",
+   "match": 1.0,
+   "sec": 1.28,
+   "cand": 0
+  },
+  {
+   "text": "Look, no hands!",
+   "spoken": "Look, no hands!",
+   "slug": "look-no-hands",
+   "asr": "Look, no hands.",
+   "match": 1.0,
+   "sec": 0.96,
+   "cand": 0
+  },
+  {
+   "text": "Hey!",
+   "spoken": "Hey hey!",
+   "slug": "hey",
+   "asr": "Hey, hey.",
+   "match": 1.0,
+   "sec": 0.56,
+   "cand": 0
+  },
+  {
+   "text": "Whoa!",
+   "spoken": "Whoa, whoa!",
+   "slug": "whoa",
+   "asr": "Whoa, whoa.",
+   "match": 1.0,
+   "sec": 0.74,
+   "cand": 0
+  },
+  {
+   "text": "That tickles!",
+   "spoken": "That tickles!",
+   "slug": "that-tickles",
+   "asr": "That tickles.",
+   "match": 1.0,
+   "sec": 0.86,
+   "cand": 0
+  }
+ ]
+}

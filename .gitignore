@@ -1,3 +1,6 @@
+# 任何 PDF 都不进这个公开仓库（论文在投期间尤其要注意）
+*.pdf
+
 # public-study 是独立仓库，单独发布在 /public-study/
 public-study/
 

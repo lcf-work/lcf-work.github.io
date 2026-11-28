@@ -7,15 +7,16 @@
 <meta name="description" content="Chaofan Lv, Beihang University. Project pages on 3D Gaussian Splatting, active reconstruction and robot simulation, plus interactive reading notes.">
 <meta property="og:title" content="Chaofan Lv">
 <meta property="og:description" content="Project pages: GlanceGS, insta360-3DR and studyspace.">
-<meta property="og:image" content="insta360-3DR/assets/page/img/viewer_poster.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314212a'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Arial' font-weight='700' font-size='14' fill='%2352c4d8'%3ECL%3C/text%3E%3C/svg%3E">
+<meta property="og:image" content="assets/avatar.jpg">
+<link rel="icon" type="image/png" href="assets/avatar-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 :root {
-  /* Layout: one 880px column. Name block, then a list of project rows (thumbnail left, text right),
-     stacking on phones. Same cool neutrals and cyan as the insta360-3DR page so the sites read as one. */
+  /* Layout: one 880px column. Avatar and name block, then project rows (thumbnail left, text right),
+     stacking on phones. Same cool neutrals and cyan as the insta360-3DR page. Little spiders hang on
+     silk threads in the side margins and a web sits in each top corner; they never cross the text. */
   --bg: #f2f5f6;
   --surface: #ffffff;
   --ink: #14212a;
@@ -23,32 +24,53 @@
   --line: #d2dbdf;
   --accent: #0a7186;
   --chip: #e5ebee;
+  --spider: #24333d;
+  --spider-face: #ffffff;
+  --thread: #a3b3ba;
+  --web: #c4d0d5;
+  --scarf: #d8453a;
+  --scarf-dark: #b5352b;
   --font-body: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-head: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d; color-scheme: dark; }
+  :root:not([data-theme="light"]) {
+    --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d;
+    --spider: #a9bcc5; --spider-face: #14212a; --thread: #4f616b; --web: #24323a; --scarf: #e2574c; --scarf-dark: #c2443a;
+    color-scheme: dark;
+  }
 }
-:root[data-theme="dark"] { --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d; color-scheme: dark; }
+:root[data-theme="dark"] {
+  --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d;
+  --spider: #a9bcc5; --spider-face: #14212a; --thread: #4f616b; --web: #24323a; --scarf: #e2574c; --scarf-dark: #c2443a;
+  color-scheme: dark;
+}
 
 * { box-sizing: border-box; }
+html { overflow-x: hidden; }
 body {
-  margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--font-body);
+  position: relative; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--font-body);
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
 }
 a { color: var(--accent); text-underline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.page { max-width: 880px; margin: 0 auto; padding-block: 72px 56px; }
+.page { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding-block: 72px 56px; }
 
+/* header */
+header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
+.avatar { width: 120px; height: 120px; border-radius: 50%; display: block; object-fit: cover; border: 4px solid var(--surface); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(10, 40, 55, .12); }
 header h1 { font: 700 clamp(40px, 7vw, 60px)/1.05 var(--font-head); letter-spacing: -.03em; margin: 0; }
-header .affil { font: 500 19px/1.4 var(--font-head); color: var(--muted); margin: 12px 0 0; }
-header .intro { max-width: 36em; margin: 22px 0 0; font-size: 17px; }
+header .affil { font: 500 19px/1.4 var(--font-head); color: var(--muted); margin: 10px 0 0; }
+.intro { max-width: 36em; margin: 26px 0 0; font-size: 17px; }
 .contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .contact a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font: 500 14px/1 var(--font-body); }
 .contact a:hover { border-color: var(--accent); color: var(--accent); }
 .contact svg { width: 16px; height: 16px; }
+@media (max-width: 560px) { header { grid-template-columns: minmax(0, 1fr); gap: 18px; } .avatar { width: 96px; height: 96px; } }
 
+/* projects */
 h2 { font: 600 13px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 64px 0 8px; }
 .projects { list-style: none; margin: 0; padding: 0; }
 .project { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding: 28px 0; border-top: 1px solid var(--line); }
@@ -56,7 +78,6 @@ h2 { font: 600 13px/1 var(--font-head); letter-spacing: .14em; text-transform: u
 .thumb { display: block; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--chip); }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .thumb:hover img { transform: scale(1.03); }
-@media (prefers-reduced-motion: reduce) { .thumb img { transition: none; } .thumb:hover img { transform: none; } }
 .project h3 { font: 600 23px/1.25 var(--font-head); margin: 0; letter-spacing: -.01em; }
 .project h3 a { color: var(--ink); text-decoration: none; }
 .project h3 a:hover { color: var(--accent); }
@@ -68,23 +89,99 @@ h2 { font: 600 13px/1 var(--font-head); letter-spacing: .14em; text-transform: u
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font: 500 14.5px/1.4 var(--font-body); }
 .links a { text-decoration: none; }
 .links a:hover { text-decoration: underline; }
-@media (max-width: 680px) {
-  .page { padding-block: 44px 40px; }
-  .project { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
+@media (max-width: 680px) { .page { padding-block: 48px 40px; } .project { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
+
+/* ---- spiders and webs (decoration only) ---- */
+.deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.web { position: absolute; top: 0; width: 200px; height: 200px; }
+.web path { fill: none; stroke: var(--web); stroke-width: 1.2; }
+.web.l { left: 0; }
+.web.r { right: 0; transform: scaleX(-1); width: 150px; height: 150px; }
+.hang { position: absolute; top: 0; left: var(--x); display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0;
+  margin-left: calc(var(--w, 44px) / -2); animation: sway var(--t, 5.5s) ease-in-out var(--d, 0s) infinite alternate; }
+.hang .thread { display: block; width: 1px; height: var(--len); background: var(--thread); animation: descend 1.6s cubic-bezier(.2, 1.35, .4, 1) var(--in, .2s) both; }
+.hang svg { display: block; width: var(--w, 44px); height: auto; margin-top: -2px; pointer-events: auto; cursor: pointer; overflow: visible; }
+.hang.ready .thread { animation: none; }
+.hang.ready.drop .thread { animation: drop .95s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes descend { from { height: 0; } to { height: var(--len); } }
+@keyframes drop { 0% { height: var(--len); } 35% { height: calc(var(--len) + 48px); } 100% { height: var(--len); } }
+.sp-eyes { animation: blink 6s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.12); } }
+.sp-leg { fill: none; stroke: var(--spider); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sp-body { fill: var(--spider); }
+.sp-shine { fill: #ffffff; opacity: .2; }
+.sp-eye { fill: #ffffff; stroke: #14212a; stroke-width: .8; }
+.sp-pupil { fill: #14212a; }
+.sp-glint { fill: #ffffff; }
+.sp-cheek { fill: #f29ab0; opacity: .8; }
+.sp-mouth { fill: none; stroke: var(--spider-face); stroke-width: 1.4; stroke-linecap: round; }
+.sp-silk { stroke: var(--thread); stroke-width: 1.4; }
+.sp-scarf { fill: var(--scarf); }
+.sp-scarf2 { fill: var(--scarf-dark); }
+/* spiders live in the side margins; only the one beside the name stays on narrow screens */
+.hang.wide-only { display: none; }
+@media (min-width: 1200px) { .hang.wide-only { display: flex; } }
+.hang.s-name { --x: calc(50% + 340px); --len: 58px; --w: 56px; --t: 5s; --d: -1.4s; --in: .3s; }
+@media (max-width: 960px) { .hang.s-name { --x: calc(100% - 44px); --len: 22px; --w: 42px; } .web.l { width: 130px; height: 130px; } .web.r { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hang, .hang .thread, .hang.ready.drop .thread, .sp-eyes { animation: none; }
+  .thumb img { transition: none; } .thumb:hover img { transform: none; }
+}
 </style>
 </head>
 <body>
+
+<div class="deco" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="spider" viewBox="0 0 64 60">
+        <line class="sp-silk" x1="32" y1="0" x2="32" y2="9"/>
+        <path class="sp-leg" d="M23 17 L12 9 L5 15 M21 23 L8 20 L2 28 M22 29 L9 32 L4 41 M25 33 L15 41 L13 51 M41 17 L52 9 L59 15 M43 23 L56 20 L62 28 M42 29 L55 32 L60 41 M39 33 L49 41 L51 51"/>
+        <ellipse class="sp-body" cx="32" cy="20" rx="12.5" ry="13"/>
+        <ellipse class="sp-shine" cx="27.5" cy="15" rx="3.5" ry="4.5"/>
+        <circle class="sp-body" cx="32" cy="41" r="10.5"/>
+        <g class="sp-eyes">
+          <circle class="sp-eye" cx="27.6" cy="40.4" r="4.3"/><circle class="sp-eye" cx="36.4" cy="40.4" r="4.3"/>
+          <circle class="sp-pupil" cx="28.2" cy="41.5" r="2.1"/><circle class="sp-pupil" cx="35.8" cy="41.5" r="2.1"/>
+          <circle class="sp-glint" cx="28.9" cy="40.6" r=".8"/><circle class="sp-glint" cx="36.5" cy="40.6" r=".8"/>
+        </g>
+        <circle class="sp-cheek" cx="24.4" cy="45.6" r="1.8"/><circle class="sp-cheek" cx="39.6" cy="45.6" r="1.8"/>
+        <path class="sp-mouth" d="M29.2 46.4 Q32 49 34.8 46.4"/>
+      </symbol>
+      <symbol id="spider-hero" viewBox="0 0 64 60">
+        <use href="#spider"/>
+        <path class="sp-scarf2" d="M40.5 33.6 Q46 37 49 43 Q44 41 39.8 36.6 Z"/>
+        <path class="sp-scarf" d="M40 32.2 Q47 29.4 53 32.6 Q47.5 33.8 44 37 Z"/>
+        <path class="sp-scarf" d="M22.4 31 Q32 34.6 41.6 31 L41.2 34.4 Q32 38 22.8 34.4 Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <svg class="web l" viewBox="0 0 200 200"><path d="M0 0L198.9 20.9M0 0L186.7 71.7M0 0L161.8 117.6M0 0L125.9 155.4M0 0L81.3 182.7M0 0L31.3 197.5M33.8 3.6Q28.2 6.8 31.7 12.2Q25.5 13.8 27.5 20.0Q21.0 20.0 21.4 26.4Q15.1 24.7 13.8 31.1Q8.2 27.8 5.3 33.6M67.6 7.1Q56.4 13.5 63.5 24.4Q51.0 27.7 55.0 40.0Q42.1 39.9 42.8 52.8Q30.3 49.4 27.7 62.1Q16.5 55.6 10.6 67.2M103.4 10.9Q86.2 20.7 97.1 37.3Q77.9 42.3 84.1 61.1Q64.3 61.0 65.4 80.8Q46.3 75.6 42.3 95.0Q25.2 85.0 16.3 102.7M141.2 14.8Q117.7 28.3 132.6 50.9Q106.4 57.8 114.9 83.5Q87.8 83.3 89.4 110.4Q63.3 103.2 57.8 129.7Q34.4 116.1 22.2 140.3M181.0 19.0Q150.9 36.2 169.9 65.2Q136.4 74.0 147.2 107.0Q112.6 106.8 114.5 141.4Q81.1 132.3 74.0 166.3Q44.1 148.8 28.5 179.8"/></svg>
+  <svg class="web r" viewBox="0 0 200 200"><path d="M0 0L198.9 20.9M0 0L186.7 71.7M0 0L161.8 117.6M0 0L125.9 155.4M0 0L81.3 182.7M0 0L31.3 197.5M33.8 3.6Q28.2 6.8 31.7 12.2Q25.5 13.8 27.5 20.0Q21.0 20.0 21.4 26.4Q15.1 24.7 13.8 31.1Q8.2 27.8 5.3 33.6M67.6 7.1Q56.4 13.5 63.5 24.4Q51.0 27.7 55.0 40.0Q42.1 39.9 42.8 52.8Q30.3 49.4 27.7 62.1Q16.5 55.6 10.6 67.2M103.4 10.9Q86.2 20.7 97.1 37.3Q77.9 42.3 84.1 61.1Q64.3 61.0 65.4 80.8Q46.3 75.6 42.3 95.0Q25.2 85.0 16.3 102.7M141.2 14.8Q117.7 28.3 132.6 50.9Q106.4 57.8 114.9 83.5Q87.8 83.3 89.4 110.4Q63.3 103.2 57.8 129.7Q34.4 116.1 22.2 140.3"/></svg>
+
+  <!-- beside the name: the one with the red scarf -->
+  <div class="hang s-name"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider-hero"/></svg></div>
+  <!-- side margins on wide screens -->
+  <div class="hang wide-only" style="--x:calc(50% - 540px); --len:230px; --w:48px; --t:6.2s; --d:-3s; --in:.6s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
+  <div class="hang wide-only" style="--x:calc(50% + 530px); --len:470px; --w:42px; --t:4.8s; --d:-.8s; --in:.9s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
+  <div class="hang wide-only" style="--x:calc(50% - 500px); --len:820px; --w:36px; --t:5.6s; --d:-2.2s; --in:1.2s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
+</div>
+
 <div class="page">
   <header>
-    <h1>Chaofan Lv</h1>
-    <p class="affil">Beihang University</p>
-    <p class="intro">Project pages for my work on 3D Gaussian Splatting, active reconstruction and simulation-ready scene capture, along with a collection of interactive reading notes.</p>
-    <div class="contact">
-      <a href="https://github.com/lcf-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>GitHub</a>
+    <img class="avatar" src="assets/avatar.jpg" alt="Avatar: a smiling beluga whale swimming toward the camera" width="120" height="120">
+    <div>
+      <h1>Chaofan Lv</h1>
+      <p class="affil">Beihang University</p>
     </div>
   </header>
+  <p class="intro">Project pages for my work on 3D Gaussian Splatting, active reconstruction and simulation-ready scene capture, along with a collection of interactive reading notes.</p>
+  <div class="contact">
+    <a href="https://github.com/lcf-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>GitHub</a>
+  </div>
 
   <h2>Projects</h2>
   <ul class="projects">
@@ -120,7 +217,19 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
     </li>
   </ul>
 
-  <footer>© 2026 Chaofan Lv</footer>
+  <footer>© 2026 Chaofan Lv · the spiders bounce if you poke them</footer>
 </div>
+
+<script>
+// poke a spider: it drops a little further on its thread and springs back
+document.querySelectorAll('.hang svg').forEach((s) => s.addEventListener('click', () => {
+  const h = s.parentElement;
+  h.classList.remove('drop'); void h.offsetWidth; h.classList.add('drop');
+}));
+document.querySelectorAll('.hang .thread').forEach((t) => t.addEventListener('animationend', (e) => {
+  if (e.animationName === 'descend') t.parentElement.classList.add('ready');
+  if (e.animationName === 'drop') t.parentElement.classList.remove('drop');
+}));
+</script>
 </body>
 </html>

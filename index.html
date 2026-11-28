@@ -11,12 +11,12 @@
 <link rel="icon" type="image/png" href="assets/avatar-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 :root {
   /* Layout: one 880px column. Avatar and name block, then project rows (thumbnail left, text right),
-     stacking on phones. Same cool neutrals and cyan as the insta360-3DR page. Little spiders hang on
-     silk threads in the side margins and a web sits in each top corner; they never cross the text. */
+     stacking on phones. Same cool neutrals and cyan as the insta360-3DR page. Chibi Spider-Man figures
+     hang upside down on silk in the side margins and a web sits in each top corner; they never cross the text. */
   --bg: #f2f5f6;
   --surface: #ffffff;
   --ink: #14212a;
@@ -24,12 +24,10 @@
   --line: #d2dbdf;
   --accent: #0a7186;
   --chip: #e5ebee;
-  --spider: #24333d;
-  --spider-face: #ffffff;
   --thread: #a3b3ba;
   --web: #c4d0d5;
-  --scarf: #d8453a;
-  --scarf-dark: #b5352b;
+  --sm-red: #d42a30;
+  --sm-blue: #2452ad;
   --font-body: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-head: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   color-scheme: light;
@@ -37,13 +35,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d;
-    --spider: #a9bcc5; --spider-face: #14212a; --thread: #4f616b; --web: #24323a; --scarf: #e2574c; --scarf-dark: #c2443a;
+    --thread: #4f616b; --web: #24323a; --sm-red: #e0353b; --sm-blue: #3566cf;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d;
-  --spider: #a9bcc5; --spider-face: #14212a; --thread: #4f616b; --web: #24323a; --scarf: #e2574c; --scarf-dark: #c2443a;
+  --thread: #4f616b; --web: #24323a; --sm-red: #e0353b; --sm-blue: #3566cf;
   color-scheme: dark;
 }
 
@@ -109,23 +107,37 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
 @keyframes drop { 0% { height: var(--len); } 35% { height: calc(var(--len) + 48px); } 100% { height: var(--len); } }
 .sp-eyes { animation: blink 6s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.12); } }
-.sp-leg { fill: none; stroke: var(--spider); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.sp-body { fill: var(--spider); }
-.sp-shine { fill: #ffffff; opacity: .2; }
-.sp-eye { fill: #ffffff; stroke: #14212a; stroke-width: .8; }
-.sp-pupil { fill: #14212a; }
-.sp-glint { fill: #ffffff; }
-.sp-cheek { fill: #f29ab0; opacity: .8; }
-.sp-mouth { fill: none; stroke: var(--spider-face); stroke-width: 1.4; stroke-linecap: round; }
 .sp-silk { stroke: var(--thread); stroke-width: 1.4; }
-.sp-scarf { fill: var(--scarf); }
-.sp-scarf2 { fill: var(--scarf-dark); }
+.sm-red { fill: var(--sm-red); }
+.sm-blue { fill: var(--sm-blue); }
+.sm-arm, .sm-leg { fill: none; stroke: var(--sm-blue); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.sm-emblem { fill: #111111; }
+.sm-emblem path { fill: none; stroke: #111111; stroke-width: .7; stroke-linecap: round; }
+.sm-webbing path, .sm-webbing ellipse { fill: none; stroke: #4a0b0e; stroke-width: .8; opacity: .55; }
+.sm-shine { fill: #ffffff; opacity: .16; }
+.sm-eye { fill: #ffffff; stroke: #111111; stroke-width: 2.4; stroke-linejoin: round; }
 /* spiders live in the side margins; only the one beside the name stays on narrow screens */
 .hang.wide-only { display: none; }
 @media (min-width: 1200px) { .hang.wide-only { display: flex; } }
-.hang.s-name { --x: calc(50% + 340px); --len: 58px; --w: 56px; --t: 5s; --d: -1.4s; --in: .3s; }
-@media (max-width: 960px) { .hang.s-name { --x: calc(100% - 44px); --len: 22px; --w: 42px; } .web.l { width: 130px; height: 130px; } .web.r { display: none; } }
+.hang.s-name { --x: calc(50% + 340px); --len: 40px; --w: 58px; --t: 5s; --d: -1.4s; --in: .3s; }
+@media (max-width: 960px) { .hang.s-name { --x: calc(100% - 44px); --len: 14px; --w: 44px; } .web.l { width: 130px; height: 130px; } .web.r { display: none; } }
+/* comic speech bubbles, drawn in a layer above the page so text never covers them */
+.bubbles { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.bubble { position: absolute; padding: 6px 12px 4px; background: #ffffff; color: #14212a; border: 2px solid #14212a; border-radius: 16px;
+  font: 400 18px/1.15 "Bangers", Impact, "Arial Black", sans-serif; letter-spacing: .05em; white-space: nowrap;
+  box-shadow: 3px 3px 0 rgba(20, 33, 42, .28); animation: bubble-in .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bubble::before, .bubble::after { content: ""; position: absolute; top: 50%; border-style: solid; border-color: transparent; }
+.bubble.tail-left { transform-origin: 0 50%; }
+.bubble.tail-right { transform-origin: 100% 50%; }
+.bubble.tail-left::before { left: -11px; margin-top: -7px; border-width: 7px 11px 7px 0; border-right-color: #14212a; }
+.bubble.tail-left::after { left: -7px; margin-top: -5px; border-width: 5px 8px 5px 0; border-right-color: #ffffff; }
+.bubble.tail-right::before { right: -11px; margin-top: -7px; border-width: 7px 0 7px 11px; border-left-color: #14212a; }
+.bubble.tail-right::after { right: -7px; margin-top: -5px; border-width: 5px 0 5px 8px; border-left-color: #ffffff; }
+.bubble.out { animation: bubble-out .3s ease-in forwards; }
+@keyframes bubble-in { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes bubble-out { to { opacity: 0; transform: scale(.85); } }
 @media (prefers-reduced-motion: reduce) {
+  .bubble, .bubble.out { animation: none; }
   .hang, .hang .thread, .hang.ready.drop .thread, .sp-eyes { animation: none; }
   .thumb img { transition: none; } .thumb:hover img { transform: none; }
 }
@@ -136,25 +148,33 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
 <div class="deco" aria-hidden="true">
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <symbol id="spider" viewBox="0 0 64 60">
-        <line class="sp-silk" x1="32" y1="0" x2="32" y2="9"/>
-        <path class="sp-leg" d="M23 17 L12 9 L5 15 M21 23 L8 20 L2 28 M22 29 L9 32 L4 41 M25 33 L15 41 L13 51 M41 17 L52 9 L59 15 M43 23 L56 20 L62 28 M42 29 L55 32 L60 41 M39 33 L49 41 L51 51"/>
-        <ellipse class="sp-body" cx="32" cy="20" rx="12.5" ry="13"/>
-        <ellipse class="sp-shine" cx="27.5" cy="15" rx="3.5" ry="4.5"/>
-        <circle class="sp-body" cx="32" cy="41" r="10.5"/>
-        <g class="sp-eyes">
-          <circle class="sp-eye" cx="27.6" cy="40.4" r="4.3"/><circle class="sp-eye" cx="36.4" cy="40.4" r="4.3"/>
-          <circle class="sp-pupil" cx="28.2" cy="41.5" r="2.1"/><circle class="sp-pupil" cx="35.8" cy="41.5" r="2.1"/>
-          <circle class="sp-glint" cx="28.9" cy="40.6" r=".8"/><circle class="sp-glint" cx="36.5" cy="40.6" r=".8"/>
+      <clipPath id="sm-head-clip"><ellipse cx="40" cy="34" rx="26" ry="24.5"/></clipPath>
+      <symbol id="spidey" viewBox="0 0 80 110">
+        <line class="sp-silk" x1="40" y1="0" x2="40" y2="9"/>
+        <g transform="rotate(180 40 55)">
+          <!-- arms up (so they dangle once he is upside down), mostly behind the big head -->
+          <path class="sm-arm" d="M31 62 L19 55 L10 46 M49 62 L61 55 L70 46"/>
+          <circle class="sm-red" cx="9.5" cy="45" r="4.8"/><circle class="sm-red" cx="70.5" cy="45" r="4.8"/>
+          <!-- legs together, red boots where the silk is attached -->
+          <path class="sm-leg" d="M35.5 80 L38.2 96 M44.5 80 L41.8 96"/>
+          <ellipse class="sm-red" cx="38" cy="100" rx="3.8" ry="4.8"/><ellipse class="sm-red" cx="42" cy="100" rx="3.8" ry="4.8"/>
+          <!-- torso: blue sides, red front, spider emblem -->
+          <path class="sm-blue" d="M28.5 57 Q27.5 71 31 82 L49 82 Q52.5 71 51.5 57 Z"/>
+          <path class="sm-red" d="M33 57 Q32 70 34.5 81 L45.5 81 Q48 70 47 57 Z"/>
+          <g class="sm-emblem"><circle cx="40" cy="64.6" r="1.3"/><ellipse cx="40" cy="67.8" rx="1.5" ry="2.1"/>
+            <path d="M38.8 65.5 L35.6 63.4 M38.7 66.7 L35.2 67 M38.8 68.4 L35.8 70.6 M41.2 65.5 L44.4 63.4 M41.3 66.7 L44.8 67 M41.2 68.4 L44.2 70.6"/></g>
+          <!-- head with mask webbing -->
+          <ellipse class="sm-red" cx="40" cy="34" rx="26" ry="24.5"/>
+          <g class="sm-webbing" clip-path="url(#sm-head-clip)">
+            <path d="M40 38 L40 0 M40 38 L62 6 M40 38 L80 22 M40 38 L80 50 M40 38 L64 70 M40 38 L40 70 M40 38 L16 70 M40 38 L0 50 M40 38 L0 22 M40 38 L18 6"/>
+            <ellipse cx="40" cy="38" rx="10" ry="9"/><ellipse cx="40" cy="38" rx="19" ry="17"/><ellipse cx="40" cy="38" rx="28" ry="25"/>
+          </g>
+          <ellipse class="sm-shine" cx="30" cy="19" rx="8" ry="4.5" transform="rotate(-20 30 19)"/>
+          <g class="sp-eyes">
+            <path class="sm-eye" d="M18.5 31 C22 24.5 31 25.5 36.5 34.5 C33 41.5 24 42.5 19.5 37.5 C18 35.5 17.8 33 18.5 31 Z"/>
+            <path class="sm-eye" d="M61.5 31 C58 24.5 49 25.5 43.5 34.5 C47 41.5 56 42.5 60.5 37.5 C62 35.5 62.2 33 61.5 31 Z"/>
+          </g>
         </g>
-        <circle class="sp-cheek" cx="24.4" cy="45.6" r="1.8"/><circle class="sp-cheek" cx="39.6" cy="45.6" r="1.8"/>
-        <path class="sp-mouth" d="M29.2 46.4 Q32 49 34.8 46.4"/>
-      </symbol>
-      <symbol id="spider-hero" viewBox="0 0 64 60">
-        <use href="#spider"/>
-        <path class="sp-scarf2" d="M40.5 33.6 Q46 37 49 43 Q44 41 39.8 36.6 Z"/>
-        <path class="sp-scarf" d="M40 32.2 Q47 29.4 53 32.6 Q47.5 33.8 44 37 Z"/>
-        <path class="sp-scarf" d="M22.4 31 Q32 34.6 41.6 31 L41.2 34.4 Q32 38 22.8 34.4 Z"/>
       </symbol>
     </defs>
   </svg>
@@ -162,12 +182,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
   <svg class="web l" viewBox="0 0 200 200"><path d="M0 0L198.9 20.9M0 0L186.7 71.7M0 0L161.8 117.6M0 0L125.9 155.4M0 0L81.3 182.7M0 0L31.3 197.5M33.8 3.6Q28.2 6.8 31.7 12.2Q25.5 13.8 27.5 20.0Q21.0 20.0 21.4 26.4Q15.1 24.7 13.8 31.1Q8.2 27.8 5.3 33.6M67.6 7.1Q56.4 13.5 63.5 24.4Q51.0 27.7 55.0 40.0Q42.1 39.9 42.8 52.8Q30.3 49.4 27.7 62.1Q16.5 55.6 10.6 67.2M103.4 10.9Q86.2 20.7 97.1 37.3Q77.9 42.3 84.1 61.1Q64.3 61.0 65.4 80.8Q46.3 75.6 42.3 95.0Q25.2 85.0 16.3 102.7M141.2 14.8Q117.7 28.3 132.6 50.9Q106.4 57.8 114.9 83.5Q87.8 83.3 89.4 110.4Q63.3 103.2 57.8 129.7Q34.4 116.1 22.2 140.3M181.0 19.0Q150.9 36.2 169.9 65.2Q136.4 74.0 147.2 107.0Q112.6 106.8 114.5 141.4Q81.1 132.3 74.0 166.3Q44.1 148.8 28.5 179.8"/></svg>
   <svg class="web r" viewBox="0 0 200 200"><path d="M0 0L198.9 20.9M0 0L186.7 71.7M0 0L161.8 117.6M0 0L125.9 155.4M0 0L81.3 182.7M0 0L31.3 197.5M33.8 3.6Q28.2 6.8 31.7 12.2Q25.5 13.8 27.5 20.0Q21.0 20.0 21.4 26.4Q15.1 24.7 13.8 31.1Q8.2 27.8 5.3 33.6M67.6 7.1Q56.4 13.5 63.5 24.4Q51.0 27.7 55.0 40.0Q42.1 39.9 42.8 52.8Q30.3 49.4 27.7 62.1Q16.5 55.6 10.6 67.2M103.4 10.9Q86.2 20.7 97.1 37.3Q77.9 42.3 84.1 61.1Q64.3 61.0 65.4 80.8Q46.3 75.6 42.3 95.0Q25.2 85.0 16.3 102.7M141.2 14.8Q117.7 28.3 132.6 50.9Q106.4 57.8 114.9 83.5Q87.8 83.3 89.4 110.4Q63.3 103.2 57.8 129.7Q34.4 116.1 22.2 140.3"/></svg>
 
-  <!-- beside the name: the one with the red scarf -->
-  <div class="hang s-name"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider-hero"/></svg></div>
+  <!-- beside the name -->
+  <div class="hang s-name"><i class="thread"></i><svg viewBox="0 0 80 110"><use href="#spidey"/></svg></div>
   <!-- side margins on wide screens -->
-  <div class="hang wide-only" style="--x:calc(50% - 540px); --len:230px; --w:48px; --t:6.2s; --d:-3s; --in:.6s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
-  <div class="hang wide-only" style="--x:calc(50% + 530px); --len:470px; --w:42px; --t:4.8s; --d:-.8s; --in:.9s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
-  <div class="hang wide-only" style="--x:calc(50% - 500px); --len:820px; --w:36px; --t:5.6s; --d:-2.2s; --in:1.2s"><i class="thread"></i><svg viewBox="0 0 64 60"><use href="#spider"/></svg></div>
+  <div class="hang wide-only" style="--x:calc(50% - 540px); --len:230px; --w:48px; --t:6.2s; --d:-3s; --in:.6s"><i class="thread"></i><svg viewBox="0 0 80 110"><use href="#spidey"/></svg></div>
+  <div class="hang wide-only" style="--x:calc(50% + 530px); --len:470px; --w:42px; --t:4.8s; --d:-.8s; --in:.9s"><i class="thread"></i><svg viewBox="0 0 80 110"><use href="#spidey"/></svg></div>
+  <div class="hang wide-only" style="--x:calc(50% - 500px); --len:820px; --w:36px; --t:5.6s; --d:-2.2s; --in:1.2s"><i class="thread"></i><svg viewBox="0 0 80 110"><use href="#spidey"/></svg></div>
 </div>
 
 <div class="page">
@@ -217,15 +237,61 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
     </li>
   </ul>
 
-  <footer>© 2026 Chaofan Lv · the spiders bounce if you poke them</footer>
+  <footer>© 2026 Chaofan Lv · poke Spidey and he bounces</footer>
 </div>
 
 <script>
-// poke a spider: it drops a little further on its thread and springs back
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LINES = ['Surprise!', 'Good neighbor Spidey!', 'Thwip!', 'Just hanging around.', 'Hang in there!', 'Spidey sense tingling!', 'Look, no hands!'];
+const POKED = ['Hey!', 'Whoa!', 'Surprise!', 'That tickles!', 'Thwip!'];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const layer = document.createElement('div');
+layer.className = 'bubbles'; layer.setAttribute('aria-hidden', 'true');
+document.body.appendChild(layer);
+
+// a speech bubble beside Spidey's head, on whichever side has more room, kept inside the window
+function say(hang, text) {
+  const r = hang.querySelector('svg').getBoundingClientRect();
+  if (!r.width || hang.dataset.speaking) return;
+  hang.dataset.speaking = '1';
+  const b = document.createElement('div');
+  b.className = 'bubble'; b.textContent = text; layer.appendChild(b);
+  const bw = b.offsetWidth, bh = b.offsetHeight, W = document.documentElement.clientWidth;
+  const right = W - r.right > r.left;
+  const x = Math.max(8, Math.min(W - bw - 8, right ? r.right + 10 : r.left - 10 - bw));
+  const headY = r.top + r.height * 0.69;          // the head sits low because he hangs upside down
+  b.style.left = x + window.scrollX + 'px';
+  b.style.top = headY - bh / 2 + window.scrollY + 'px';
+  b.classList.add(right ? 'tail-left' : 'tail-right');
+  setTimeout(() => {
+    delete hang.dataset.speaking;
+    if (reduced) { b.remove(); return; }
+    b.classList.add('out');
+    b.addEventListener('animationend', () => b.remove(), { once: true });
+  }, 2400);
+}
+
+// poke Spidey: he complains, drops a little further on his web and springs back
 document.querySelectorAll('.hang svg').forEach((s) => s.addEventListener('click', () => {
   const h = s.parentElement;
+  say(h, pick(POKED));
+  if (!h.classList.contains('ready')) return;
   h.classList.remove('drop'); void h.offsetWidth; h.classList.add('drop');
 }));
+
+// now and then one of the Spideys on screen says something
+function chatter() {
+  if (!document.hidden) {
+    const onScreen = [...document.querySelectorAll('.hang')].filter((h) => {
+      const r = h.querySelector('svg').getBoundingClientRect();
+      return r.width && r.bottom > 0 && r.top < innerHeight;
+    });
+    if (onScreen.length) say(pick(onScreen), pick(LINES));
+  }
+  setTimeout(chatter, 7000 + Math.random() * 5000);
+}
+setTimeout(() => { say(document.querySelector('.hang.s-name'), 'Surprise!'); setTimeout(chatter, 6000); }, 2500);
+
 document.querySelectorAll('.hang .thread').forEach((t) => t.addEventListener('animationend', (e) => {
   if (e.animationName === 'descend') t.parentElement.classList.add('ready');
   if (e.animationName === 'drop') t.parentElement.classList.remove('drop');

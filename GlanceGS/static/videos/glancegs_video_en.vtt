@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00.400 --> 00:05.917
+GlanceGS: Active Glancing on the move, for Gaussian Splatting Reconstruction.
+
+00:06.217 --> 00:13.417
+While the robot follows its route, the camera turns toward the most informative reachable view.
+
+00:13.817 --> 00:20.717
+Most Next-Best-View planners observe only at selected viewpoints, overlooking what they could see along the way.
+
+00:20.917 --> 00:29.125
+And exploration and refinement are often balanced with manually chosen weights, which adapt poorly to different reconstruction conditions.
+
+00:29.625 --> 00:37.125
+We present GlanceGS, an active reconstruction system that starts with a camera sweep to build an initial Gaussian map.
+
+00:37.225 --> 00:43.125
+A pan-tilt gimbal decouples where the camera looks from where the robot drives.
+
+00:43.525 --> 00:52.425
+GlanceGS plans its route hierarchically, first selecting a target region, then a frontier cluster, and finally an observation stance.
+
+00:52.825 --> 00:58.125
+To choose where to look, we render Unified Information Gain from the 3DGS map.
+
+00:58.525 --> 01:06.325
+On the gain sphere, GlanceGS selects the highest-gain view the gimbal can reach, marked by the white box.
+
+01:06.725 --> 01:16.125
+Through alpha compositing, UIG puts exploration and refinement on one information scale, allowing them to be balanced adaptively.
+
+01:16.325 --> 01:24.725
+While the robot is moving, each new observation updates the map and guides the next glance.
+
+01:25.725 --> 01:32.725
+We test our system on eleven Habitat scenes from Gibson, Matterport3D, and HM3D.
+
+01:33.325 --> 01:39.925
+Here we visualize the Gaussian maps reconstructed by our system.
+
+01:40.725 --> 01:46.325
+Under matched action budgets against NARUTO, ActiveGS, and ActiveSplat,
+
+01:46.525 --> 01:55.125
+GlanceGS achieves the best completeness and rendering quality, with 3.3 to 4.4 dB higher PSNR.
+
+01:55.625 --> 02:02.925
+We deploy GlanceGS on a wheeled humanoid robot with a head-mounted pan-tilt RGB-D camera.
+
+02:03.525 --> 02:10.525
+LiDAR odometry provides poses; an offboard workstation updates the map and plans every glance.
+
+02:11.325 --> 02:17.725
+As the base follows its path, the camera keeps turning to informative side views.
+
+02:18.525 --> 02:22.925
+The Gaussian map of the office grows online as the robot explores.
+
+02:33.525 --> 02:38.675
+GlanceGS turns transit time into observation time. Thanks for watching!

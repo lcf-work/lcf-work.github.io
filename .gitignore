@@ -1,0 +1,12 @@
+# public-study 是独立仓库，单独发布在 /public-study/
+public-study/
+
+# GlanceGS：论文处于双盲评审期，PDF 不公开；构建脚本和 README 里有投稿信息，只留在本地
+GlanceGS/static/pdf/
+GlanceGS/static/images/fig_system.pdf
+GlanceGS/scripts/
+GlanceGS/README.md
+
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlanceGS: Active Glancing on the Move for Gaussian Splatting Reconstruction</title>
+  <meta name="description" content="GlanceGS turns transit time into observation time: while the robot drives, a pan-tilt camera glances toward the most informative reachable view, scored by Unified Information Gain on a 3D Gaussian Splatting map.">
+  <meta property="og:title" content="GlanceGS: Active Glancing on the Move for Gaussian Splatting Reconstruction">
+  <meta property="og:description" content="Turning transit time into observation time for active 3DGS reconstruction.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/images/posters/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161b'/%3E%3Cpath d='M9 22 L23 12 L23 26 Z' fill='none' stroke='%23f2b705' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='9' cy='22' r='3' fill='%23e0237a'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ======================================================= NAV -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="GlanceGS, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 21 L23 11 L23 26 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" class="brand-fov"/><circle cx="8" cy="21" r="3.2" class="brand-eye"/></svg>
+      GlanceGS
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#video">Video</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#real-world">Real robot</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ======================================================= HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <!-- TODO: change to the venue and year once accepted -->
+      <span class="pill">Under review</span>
+      <h1 class="title">Glance<span>GS</span></h1>
+      <p class="subtitle">Active Glancing on the Move for Gaussian&nbsp;Splatting Reconstruction</p>
+
+      <!-- TODO: replace with the camera-ready author list and affiliations -->
+      <p class="authors">Anonymous Authors</p>
+      <p class="affil">Affiliations withheld for double-anonymous review</p>
+
+      <div class="links">
+        <!-- TODO: set href to the arXiv abstract page and remove aria-disabled / is-soon -->
+        <a class="btn is-soon" href="#" aria-disabled="true" title="Coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 12 5l7 14M8 13h8"/></svg>
+          arXiv
+        </a>
+        <a class="btn" href="#video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" class="fill"/></svg>
+          Video
+        </a>
+        <!-- TODO: set href to the public repository and remove aria-disabled / is-soon -->
+        <a class="btn is-soon" href="#" aria-disabled="true" title="Coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+          Code
+        </a>
+        <a class="btn btn-ghost" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zM14 7h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <p class="tagline">
+        While the robot drives, its camera <em>glances</em> off-path to fill the holes in its 3D Gaussian map, with no detour.
+      </p>
+    </div>
+
+    <figure class="hero-media">
+      <div class="hero-video">
+        <video src="static/videos/hero.mp4" poster="static/images/posters/hero.jpg" autoplay muted loop playsinline aria-label="Top-down view: the robot drives along a green route while its camera turns toward unobserved holes, which fill in as it passes."></video>
+      </div>
+      <figcaption class="legend">
+        <span><i class="key key-route"></i>navigation route</span>
+        <span><i class="key key-fov"></i>glance field of view</span>
+        <span><i class="key key-hole"></i>unobserved region</span>
+        <span class="legend-note">Habitat · top-down · 2× speed</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================= OVERVIEW -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <p class="eyebrow">Overview</p>
+    <h2 class="h2">Turning transit time into observation time</h2>
+    <p class="lead">
+      Next-best-view planners pick a viewpoint, drive there, and look. The frames captured on the way point wherever the robot happens to be heading.
+      GlanceGS decides, before <em>every</em> exposure, where the camera should look next, using the latest Gaussian map.
+    </p>
+
+    <div class="pillars">
+      <article class="pillar">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M6 38 C16 34 24 24 42 22" class="route"/><path d="M22 28 L34 10 L40 22 Z" class="fov"/><circle cx="22" cy="28" r="3.5" class="eye"/></svg>
+        </div>
+        <h3>Glancing on the move</h3>
+        <p>A 2-DoF gimbal separates where the camera looks from where the robot drives. Each capture is aimed at the most informative view the gimbal can still reach before the shutter fires.</p>
+      </article>
+      <article class="pillar">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="5" y="20" width="10" height="8" rx="2" class="seg1"/><rect x="16" y="20" width="9" height="8" rx="2" class="seg2"/><rect x="26" y="20" width="7" height="8" rx="2" class="seg3"/><rect x="34" y="20" width="9" height="8" rx="2" class="seg4"/><path d="M5 34h38" class="axis"/></svg>
+        </div>
+        <h3>Unified Information Gain</h3>
+        <p>Alpha compositing turns every ray into one probability distribution, so unexplored space and poorly reconstructed surfaces are scored on the same scale. No hand-tuned weights.</p>
+      </article>
+      <article class="pillar">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" class="dial"/><path d="M24 26 L33 17" class="needle"/><path d="M20 6h8" class="dial"/></svg>
+        </div>
+        <h3>Fast enough for a real robot</h3>
+        <p>A cosine-weighted summed-area table scores any field of view with four lookups. A full glance decision takes 43&nbsp;ms on the physical platform.</p>
+      </article>
+    </div>
+
+    <dl class="stats">
+      <div class="stat">
+        <dt>PSNR gain over the strongest published baseline, per dataset</dt>
+        <dd>+3.3–4.4<small>dB</small></dd>
+      </div>
+      <div class="stat">
+        <dt>Completion ratio over GAVIS entropy, same stations and budget</dt>
+        <dd>+6.7<small>pp</small></dd>
+      </div>
+      <div class="stat">
+        <dt>Mean glance decision time on the real robot</dt>
+        <dd>43<small>ms</small></dd>
+      </div>
+      <div class="stat">
+        <dt>Weights to tune between exploration and refinement</dt>
+        <dd>0</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- ======================================================= VIDEO -->
+<section class="section section-dark" id="video">
+  <div class="wrap">
+    <p class="eyebrow">Video</p>
+    <h2 class="h2">GlanceGS in two and a half minutes</h2>
+    <div class="video-frame">
+      <!-- To use YouTube instead, replace <video> with:
+           <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="GlanceGS video" allowfullscreen></iframe> -->
+      <video id="main-video" controls preload="metadata" poster="static/images/posters/video.jpg" playsinline>
+        <source src="static/videos/glancegs_video.mp4" type="video/mp4">
+        <track kind="captions" src="static/videos/glancegs_video_en.vtt" srclang="en" label="English" default>
+      </video>
+    </div>
+    <p class="video-note">Narrated, with English captions.</p>
+    <ol class="chapters" aria-label="Chapters">
+      <li><button type="button" data-t="0">0:00</button>Glancing in one shot</li>
+      <li><button type="button" data-t="13.8">0:13</button>Motivation</li>
+      <li><button type="button" data-t="29.6">0:29</button>Method, running live</li>
+      <li><button type="button" data-t="85.7">1:25</button>Eleven simulated scenes</li>
+      <li><button type="button" data-t="115.6">1:55</button>Real robot</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================================================= ABSTRACT -->
+<section class="section" id="abstract">
+  <div class="wrap narrow">
+    <p class="eyebrow">Abstract</p>
+    <p class="abstract">
+      Active reconstruction aims to build complete and accurate 3D models under limited time and travel budgets. Existing active 3DGS methods underexploit informative views along navigation trajectories and rely on manually weighted coverage and quality objectives that adapt poorly to different reconstruction conditions.
+      We present GlanceGS, an online active reconstruction system that reconstructs the scene along the navigation trajectory while actively selecting the viewing direction for each capture.
+      To guide view selection, we introduce Unified Information Gain (UIG), which leverages 3DGS alpha compositing to jointly evaluate unknown-space coverage and quality refinement on a common information scale, allowing their balance to adapt to the current map without manually tuned weights.
+      Before each exposure, GlanceGS efficiently aggregates UIG across the camera's field of view to select the most informative reachable direction.
+      On indoor datasets, GlanceGS outperforms state-of-the-art baselines in both scene coverage and reconstruction quality. We further validate the proposed system in real-world environments through robot deployment.
+    </p>
+  </div>
+</section>
+
+<!-- ======================================================= MOTIVATION -->
+<section class="section section-tint" id="motivation">
+  <div class="wrap">
+    <p class="eyebrow">Motivation</p>
+    <h2 class="h2">Two things active 3DGS systems leave on the table</h2>
+    <div class="problems">
+      <article class="problem">
+        <span class="num">1</span>
+        <h3>Views on the way are wasted</h3>
+        <p class="was">Endpoint systems capture only after the robot stops. In-transit systems do record frames, but the camera direction is inherited from body motion or a target chosen earlier, so the frames overlap heavily and informative side views go unseen.</p>
+        <p class="now"><b>GlanceGS:</b> re-decide the viewing direction from the latest map before every exposure, without changing the route.</p>
+      </article>
+      <article class="problem">
+        <span class="num">2</span>
+        <h3>Exploration vs. refinement is hand-balanced</h3>
+        <p class="was">Coverage terms find missing regions; quality terms find weak surfaces. Systems mix them with a coefficient <span class="m">\lambda</span> or alternate between planning stages, and a weight that suits one scene suits the next one poorly.</p>
+        <div class="mini-eq"><span class="m">S = \lambda\, S_{\text{explore}} + (1-\lambda)\, S_{\text{refine}}</span><span class="strike-note">tuned by hand</span></div>
+        <p class="now"><b>GlanceGS:</b> both are outcomes of the same alpha-compositing distribution, so the balance follows the map itself.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= METHOD -->
+<section class="section" id="method">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2 class="h2">One Gaussian map, two closed loops</h2>
+    <p class="lead">
+      Navigation plans a frontier-driven route on the Gaussian map and fixes where the camera will be at the next exposure. Glancing then turns the gimbal toward the reachable orientation whose field of view has the highest mean UIG. Every capture updates the Gaussians and their six-axis reliabilities, which feed both loops.
+    </p>
+    <figure class="figure figure-wide">
+      <img src="static/images/fig_system.png" width="2150" height="884" loading="lazy" alt="System overview: an incremental Gaussian map with six-axis reliabilities feeds a glancing module (UIG gain, FOV score with cosine summed-area table, argmax over reachable orientations) and a navigation module (frontier clusters, watershed regions, route). Posed RGB-D captures from a 2-DoF gimbal update the map.">
+      <figcaption>System overview. Navigation decides the next camera position <span class="m">x_{k+1}</span> and body yaw <span class="m">\psi_{k+1}</span>; glancing picks the gimbal orientation <span class="m">q^\star_{k+1}</span>.</figcaption>
+    </figure>
+
+    <!-- Step A -->
+    <div class="step">
+      <div class="step-text">
+        <p class="step-tag">A · Problem</p>
+        <h3>A glance is a constrained orientation decision</h3>
+        <p>The robot's motion to the next capture is taken as given. The gimbal has limited time and speed, so only a set <span class="m">\mathcal{Q}_{k+1}</span> of orientations is reachable before the next exposure. GlanceGS picks the best one under the current map:</p>
+        <div class="eq"><span class="d">q^\star_{k+1} = \operatorname*{arg\,max}_{q\,\in\,\mathcal{Q}_{k+1}} \; S\!\left(x_{k+1},\, q;\, \bar M_k\right)</span></div>
+        <p>A body-fixed camera is the special case <span class="m">|\mathcal{Q}_{k+1}| = 1</span>. Repeating the decision before every capture lets each new observation steer the next glance.</p>
+      </div>
+      <figure class="figure step-fig">
+        <img src="static/images/fig_teaser.jpg" width="1016" height="681" loading="lazy" alt="Three moments along one navigation route. At each, the camera's field of view (yellow frustum) points off-path at a region the map values highly; below each are the RGB-D capture and the UIG map over the field of view.">
+        <figcaption>Three glances along one route. Below each: the RGB-D capture and the UIG over that field of view.</figcaption>
+      </figure>
+    </div>
+
+    <!-- Step B -->
+    <div class="step step-flip">
+      <div class="step-text">
+        <p class="step-tag">B · View utility</p>
+        <h3>Unified Information Gain</h3>
+        <p>Along a ray <span class="m">u</span>, alpha compositing gives each Gaussian a weight <span class="m">w_i</span> and leaves a residual transmittance <span class="m">T</span>. Together they sum to one: a distribution over where the ray ends.</p>
+        <div class="eq"><span class="d">G(u) = \underbrace{\textstyle\sum_i w_i(u)\, I_i(u)}_{\text{surface refinement}} \;+\; \underbrace{T(u)\, I_{\max}}_{\text{unknown coverage}}</span></div>
+        <p>A Gaussian's residual information <span class="m">I_i = -\log r</span> comes from its reliability along the ray direction, interpolated from six signed world axes so floors and ceilings count too. Escaping rays get the upper bound <span class="m">I_{\max} = -\log r_{\min}</span>, a value the mapper already defines. UIG is the expectation, so it always lies in <span class="m">[0, I_{\max}]</span>.</p>
+      </div>
+      <figure class="figure step-fig">
+        <img src="static/images/fig_uig.png" width="1024" height="851" loading="lazy" alt="Three rays from a camera pixel: one ends on a reliable surface (low gain), one on an unreliable surface (high gain), one passes through sparse Gaussians into unknown space (high gain). Below, one ray is expanded into segments whose widths are outcome probabilities and whose colors are residual information.">
+        <figcaption>A reliable surface is worth little; an unreliable surface and the unknown space past the doorway are worth much.</figcaption>
+      </figure>
+    </div>
+
+    <!-- Interactive UIG -->
+    <div class="explorer card" id="uig-explorer">
+      <div class="explorer-head">
+        <div>
+          <p class="step-tag">Try it</p>
+          <h3>One ray, three Gaussians</h3>
+          <p class="muted">Change each Gaussian's opacity <span class="m">\alpha</span> and reliability <span class="m">r</span>. Watch the probability mass move between surfaces and unknown space, and how <span class="m">G(u)</span> follows without any weight to tune.</p>
+        </div>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" data-preset="empty">Empty map</button>
+          <button type="button" data-preset="reliable">Reliable wall</button>
+          <button type="button" data-preset="unreliable">Blurry wall</button>
+          <button type="button" data-preset="sparse">Sparse, then unknown</button>
+        </div>
+      </div>
+
+      <svg class="ray-svg" viewBox="0 0 760 170" role="img" aria-labelledby="ray-title">
+        <title id="ray-title">A ray from the camera passes through three Gaussians into unknown space.</title>
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#fbeef5"/>
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#e7a9c8" stroke-width="2"/>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#c8166a"/>
+          </marker>
+        </defs>
+        <rect x="600" y="18" width="150" height="134" rx="10" fill="url(#hatch)"/>
+        <text x="675" y="40" text-anchor="middle" class="svg-label svg-unknown">unknown</text>
+        <g class="cam" transform="translate(36 85)">
+          <path d="M-14 -12 L8 -12 L8 12 L-14 12 Z" fill="#14161b"/>
+          <path d="M8 -6 L18 -11 L18 11 L8 6 Z" fill="#14161b"/>
+        </g>
+        <line x1="60" y1="85" x2="740" y2="85" stroke="#c8166a" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <g id="ray-gaussians"></g>
+      </svg>
+
+      <div class="outcome">
+        <div class="outcome-bar" id="outcome-bar" aria-hidden="true"></div>
+        <div class="outcome-scale"><span>0</span><span>outcome probability along the ray</span><span>1</span></div>
+      </div>
+
+      <div class="explorer-body">
+        <div class="controls" id="ray-controls"></div>
+        <div class="readout">
+          <p class="readout-label">Unified Information Gain</p>
+          <p class="readout-value"><span id="g-value">0.00</span><small> nats</small></p>
+          <div class="gauge"><div class="gauge-bar"></div><div class="gauge-mark" id="g-mark"></div></div>
+          <div class="gauge-scale"><span>0</span><span id="imax-label">I<sub>max</sub></span></div>
+          <dl class="split">
+            <div><dt><i class="sw sw-surf"></i>surface refinement <span class="m">\textstyle\sum_i w_i I_i</span></dt><dd id="g-surf">0.00</dd></div>
+            <div><dt><i class="sw sw-unk"></i>unknown coverage <span class="m">T\,I_{\max}</span></dt><dd id="g-unk">0.00</dd></div>
+          </dl>
+          <p class="readout-foot"><span class="m">r_{\min}=10^{-4}</span>, so <span class="m">I_{\max}\approx 9.21</span> nats</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step C -->
+    <div class="step">
+      <div class="step-text">
+        <p class="step-tag">C · Selection</p>
+        <h3>Efficient and executable glancing</h3>
+        <p>UIG scores rays; a camera sees a whole field of view. At the predicted next position, GlanceGS renders UIG into six cubemap faces and resamples them onto one equirectangular gain map.</p>
+        <ul class="ticks">
+          <li><b>Score every window.</b> A cosine-weighted summed-area table, wrapped in azimuth, gives the solid-angle mean of <span class="m">G</span> over any <span class="m">90^\circ\!\times 90^\circ</span> window in four lookups. Scores land in <span class="m">[0,1]</span>.</li>
+          <li><b>Keep only what is reachable.</b> Rolling the gimbal's position controller forward to the mechanical limits bounds the pan and tilt it can reach before capture.</li>
+          <li><b>Take the best feasible window.</b> When the global best is out of reach, a masked lookup returns the best reachable one, and a binary search recovers the gimbal setpoint.</li>
+        </ul>
+      </div>
+      <figure class="figure step-fig">
+        <img src="static/images/fig_glance.jpg" width="1024" height="1034" loading="lazy" alt="(a) Cubemap of the gain around the next camera position. (b) Equirectangular gain map with the reachable range (dashed yellow), the best but unreachable direction (X), and the selected field of view (magenta). (c) The same selection drawn on the viewing sphere.">
+        <figcaption>Cubemap → equirectangular gain map → best <em>reachable</em> field of view. The global best (×) is out of reach here.</figcaption>
+      </figure>
+    </div>
+
+    <!-- Step D -->
+    <div class="step step-flip step-compact">
+      <div class="step-text">
+        <p class="step-tag">D · Navigation</p>
+        <h3>A route planned on the same Gaussian map</h3>
+        <p>No auxiliary voxel map. A near-orthographic top-down render of Gaussian centers in the robot's height band becomes the planning grid. A distance-field watershed splits free space into rooms, frontiers are clustered per room, and three nested tours pick a region, a frontier cluster, and an observation station. Remaining stations are rescored as the map grows, and the run ends when the budget is spent or nothing worth seeing is left.</p>
+      </div>
+      <ol class="flow" aria-label="Navigation hierarchy">
+        <li><span>1</span>Top-down render<small>Gaussian centers → grid</small></li>
+        <li><span>2</span>Regions<small>distance-field watershed</small></li>
+        <li><span>3</span>Frontier clusters<small>density clustering per region</small></li>
+        <li><span>4</span>Stations<small>DP tours · receding horizon</small></li>
+      </ol>
+    </div>
+
+    <figure class="figure video-figure">
+      <video src="static/videos/method.mp4" poster="static/images/posters/method.jpg" controls muted loop playsinline preload="none"></video>
+      <figcaption>The running system in Habitat: live map, gain sphere, and the selected glance (white box) at every capture.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================= RESULTS -->
+<section class="section section-tint" id="results">
+  <div class="wrap">
+    <p class="eyebrow">Results</p>
+    <h2 class="h2">More complete maps, sharper renderings, same budget</h2>
+    <p class="lead">
+      Eleven photorealistic indoor scenes in Habitat (4 Gibson, 4 Matterport3D, 3 HM3D), three seeds each. Every method gets the same sensor, start pose, and action budget (2000 / 3000 / 5000 actions by scene size).
+    </p>
+
+    <!-- Table I -->
+    <div class="card table-card">
+      <div class="table-head">
+        <h3>System-level comparison</h3>
+        <p class="muted">VIS: surface seen by at least one view. CR: ground-truth surface within 5&nbsp;cm of the reconstruction. PSNR / LPIPS on 100 held-out views per scene.</p>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="System-level comparison table">
+        <table class="res-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="col-method">Method</th>
+              <th colspan="4">Gibson</th>
+              <th colspan="4">Matterport3D</th>
+              <th colspan="4">HM3D</th>
+            </tr>
+            <tr class="sub">
+              <th>VIS&nbsp;%&nbsp;↑</th><th>CR&nbsp;%&nbsp;↑</th><th>PSNR&nbsp;↑</th><th>LPIPS&nbsp;↓</th>
+              <th>VIS&nbsp;%&nbsp;↑</th><th>CR&nbsp;%&nbsp;↑</th><th>PSNR&nbsp;↑</th><th>LPIPS&nbsp;↓</th>
+              <th>VIS&nbsp;%&nbsp;↑</th><th>CR&nbsp;%&nbsp;↑</th><th>PSNR&nbsp;↑</th><th>LPIPS&nbsp;↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-method">NARUTO</td><td>85.95</td><td>84.75</td><td>24.34</td><td>0.387</td><td>77.53</td><td>72.88</td><td>19.60</td><td>0.553</td><td>62.47</td><td>57.97</td><td>20.42</td><td>0.513</td></tr>
+            <tr><td class="col-method">ActiveGS</td><td>94.85</td><td>92.86</td><td>25.94</td><td>0.282</td><td>88.48</td><td>84.17</td><td>20.18</td><td>0.412</td><td>75.84</td><td>71.52</td><td>18.39</td><td>0.480</td></tr>
+            <tr><td class="col-method">ActiveSplat</td><td>96.95</td><td>96.74</td><td>25.51</td><td>0.260</td><td>94.71</td><td>94.08</td><td>23.50</td><td>0.344</td><td>93.61</td><td>92.99</td><td>23.43</td><td>0.360</td></tr>
+            <tr class="group-break"><td class="col-method">Ours, no transit capture</td><td>93.66</td><td>93.16</td><td>24.63</td><td>0.370</td><td>90.09</td><td>88.19</td><td>21.81</td><td>0.444</td><td>88.06</td><td>86.81</td><td>21.32</td><td>0.499</td></tr>
+            <tr><td class="col-method">Ours, no transit glancing</td><td>96.97</td><td>96.72</td><td>28.95</td><td>0.172</td><td>95.21</td><td>94.13</td><td>25.62</td><td>0.249</td><td>94.73</td><td>95.25</td><td>25.72</td><td class="best">0.229</td></tr>
+            <tr class="ours"><td class="col-method">GlanceGS (full)</td><td class="best">97.31</td><td class="best">97.55</td><td class="best">30.35</td><td class="best">0.162</td><td class="best">95.62</td><td class="best">95.12</td><td class="best">26.77</td><td class="best">0.244</td><td class="best">95.69</td><td class="best">96.09</td><td class="best">27.75</td><td>0.230</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-foot">Mean over scenes and three seeds. The two ablations replay the chassis trajectory of the full system: one keeps only station captures, the other also captures in transit but keeps the camera facing forward.</p>
+    </div>
+
+    <!-- Ablation chart + takeaways -->
+    <div class="two-col">
+      <div class="card chart-card">
+        <h3>Where the gain comes from</h3>
+        <p class="muted">Final PSNR. The three GlanceGS variants drive the same chassis paths; only the capture policy changes.</p>
+        <div class="chart-legend" id="abl-legend"></div>
+        <div class="chart" id="abl-chart" role="img" aria-label="Dot plot of final PSNR per dataset for three GlanceGS variants and the best published baseline; values are listed in the system-level table above."></div>
+        <div class="chart-tip" id="abl-tip" role="status" aria-live="polite"></div>
+      </div>
+      <div class="card takeaways">
+        <div class="takeaway">
+          <b>Coverage is not fidelity.</b>
+          <p>ActiveSplat sees nearly as much surface as GlanceGS on Gibson and Matterport3D, yet trails by 3.3–4.8&nbsp;dB PSNR.</p>
+        </div>
+        <div class="takeaway">
+          <b>Frames on the way carry information.</b>
+          <p>Adding forward-facing transit captures to station-only capture raises PSNR by 3.8–4.4&nbsp;dB.</p>
+        </div>
+        <div class="takeaway">
+          <b>Glancing makes those frames count.</b>
+          <p>Steering the same transit frames adds another 1.1–2.0&nbsp;dB, with the robot on an identical path.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="card figure-card curves-card">
+      <div class="figure-card-head">
+        <h3>Quality along the route</h3>
+        <p class="muted">PSNR vs. traveled distance on the four Gibson scenes. Three-seed mean ± one std. GlanceGS and the forward-facing variant replay the same paths; ActiveGS and ActiveSplat follow their own.</p>
+      </div>
+      <img src="static/images/fig_curves.png" width="1867" height="490" loading="lazy" alt="Four line plots of PSNR versus traveled distance for Denmark, Elmira, Eudora and Ribera. GlanceGS (magenta) rises fastest and ends highest; no-transit-glancing (dashed gray) is second; ActiveGS and ActiveSplat plateau lower.">
+    </figure>
+
+    <!-- Comparison slider -->
+    <div class="card compare-card" id="compare">
+      <div class="compare-head">
+        <h3>Novel views on HM3D</h3>
+        <p class="muted">Drag the divider. Every method is rendered from the same held-out viewpoint; numbers are per-view PSNR.</p>
+        <div class="compare-controls">
+          <div class="ctl-group"><span class="ctl-label">Scene</span><div class="seg" role="group" aria-label="Scene" id="cmp-scenes"></div></div>
+          <div class="ctl-group"><span class="ctl-label">Left side</span><div class="seg" role="group" aria-label="Compare GlanceGS against" id="cmp-methods"></div></div>
+        </div>
+      </div>
+      <div class="compare-body">
+        <div class="compare-stage" id="cmp-stage">
+          <img id="cmp-left" alt="" draggable="false">
+          <div class="compare-right" id="cmp-right-wrap"><img id="cmp-right" alt="" draggable="false"></div>
+          <div class="compare-handle" id="cmp-handle" aria-hidden="true"><span></span></div>
+          <span class="tag tag-left" id="cmp-left-tag"></span>
+          <span class="tag tag-right" id="cmp-right-tag"></span>
+          <input type="range" min="0" max="100" value="50" step="0.1" id="cmp-range" aria-label="Divider position">
+        </div>
+        <aside class="compare-side">
+          <figure class="gt-thumb">
+            <img id="cmp-gt" alt="Ground-truth view">
+            <figcaption>Ground truth</figcaption>
+          </figure>
+          <div class="psnr-bars" id="cmp-bars" aria-label="Per-view PSNR"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- View utility -->
+    <div class="two-col two-col-uneven">
+      <div class="card table-card">
+        <div class="table-head">
+          <h3>UIG vs. published view utilities</h3>
+          <p class="muted">Navigation frozen: every utility gets the same capture stations every 0.5&nbsp;m, the same window search, and the same mapper. Only the choice of where to look differs. Eight Gibson + Matterport3D scenes, three seeds.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="View utility comparison table">
+          <table class="res-table compact">
+            <thead>
+              <tr><th class="col-method">View utility</th><th>PSNR<br>dB&nbsp;↑</th><th>Depth&nbsp;L1<br>cm&nbsp;↓</th><th>CR<br>%&nbsp;↑</th><th>T<sub>UP</sub><br>ms&nbsp;↓</th><th>UQ<br>FPS&nbsp;↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-method">GauSS-MI, 4-dir</td><td>22.24</td><td>11.83</td><td>85.7</td><td>13.3</td><td>185.2</td></tr>
+              <tr><td class="col-method">ActiveGS confidence</td><td>22.40</td><td>13.03</td><td>85.4</td><td>18.4</td><td class="best">220.8</td></tr>
+              <tr><td class="col-method">GAVIS entropy</td><td>24.39</td><td>6.71</td><td>89.4</td><td>488</td><td>92.1</td></tr>
+              <tr class="ours"><td class="col-method">UIG (ours)</td><td class="best">26.79</td><td class="best">2.54</td><td class="best">96.1</td><td class="best">12.9</td><td>182.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-foot">T<sub>UP</sub>: uncertainty preparation time. UQ: candidate orientations scored per second.</p>
+      </div>
+      <div class="card callouts">
+        <div class="callout"><b>+2.40&nbsp;dB</b><span>PSNR over GAVIS, the strongest baseline</span></div>
+        <div class="callout"><b>2.6×</b><span>lower depth error than GAVIS (2.54 vs 6.71&nbsp;cm)</span></div>
+        <div class="callout"><b>12.9&nbsp;ms</b><span>preparation time, on par with GauSS-MI and ActiveGS; GAVIS needs 488&nbsp;ms</span></div>
+        <figure class="callout-fig">
+          <img src="static/images/fig_rmin_sensitivity.png" width="910" height="468" loading="lazy" alt="PSNR and completion ratio stay flat as the reliability floor varies from 1e-2 to 1e-6.">
+          <figcaption>Robust to <span class="m">r_{\min}</span>: across <span class="m">10^{-2}</span>…<span class="m">10^{-6}</span>, final PSNR moves &lt;0.08&nbsp;dB and CR &lt;0.07&nbsp;pp.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Gallery -->
+    <div class="gallery-head">
+      <div>
+        <h3>All eleven reconstructions</h3>
+        <p class="muted">Fly-throughs rendered from the Gaussian maps GlanceGS built. Videos play while on screen.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Filter by dataset" id="gal-filter">
+        <button type="button" class="on" data-ds="all">All</button>
+        <button type="button" data-ds="Gibson">Gibson</button>
+        <button type="button" data-ds="MP3D">Matterport3D</button>
+        <button type="button" data-ds="HM3D">HM3D</button>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ======================================================= REAL WORLD -->
+<section class="section" id="real-world">
+  <div class="wrap">
+    <p class="eyebrow">Real robot</p>
+    <h2 class="h2">Glancing on a wheeled humanoid</h2>
+    <div class="real-grid">
+      <figure class="figure video-figure">
+        <video src="static/videos/real_world.mp4" poster="static/images/posters/real_world.jpg" controls muted loop playsinline preload="none"></video>
+        <figcaption>Office deployment, 12× speed. Main view: the Gaussian map growing online. Inset: third-person view.</figcaption>
+      </figure>
+      <div class="real-text">
+        <ul class="spec">
+          <li><span>Platform</span>Differential-drive base, head-mounted 2-DoF RGB-D camera</li>
+          <li><span>Poses</span>Livox MID-360 LiDAR with FAST-LIO</li>
+          <li><span>Compute</span>Offboard workstation (i9-14900KF, RTX 4080 SUPER) over ROS&nbsp;2</li>
+          <li><span>Run</span>718&nbsp;s, 499 captured frames, 472 glances</li>
+        </ul>
+        <p>As the base follows its path, the camera keeps turning toward informative side views, and each capture updates the map that picks the next glance.</p>
+      </div>
+    </div>
+
+    <figure class="card figure-card real-fig">
+      <img src="static/images/fig_realworld.jpg" width="1406" height="444" loading="lazy" alt="Left: photo of the office scene. Right: the Gaussian reconstruction of the office built by the robot.">
+      <figcaption>The office, and the Gaussian map GlanceGS built of it.</figcaption>
+    </figure>
+
+    <div class="card table-card runtime-card">
+      <div class="table-head">
+        <h3>Runtime on the robot</h3>
+        <p class="muted">One 718&nbsp;s run with Open3D visualization on. Mapping and planning run asynchronously, so these costs do not add up to one frame's latency.</p>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Runtime table">
+        <table class="res-table compact runtime">
+          <thead><tr><th class="col-method">Stage</th><th class="col-left">Invoked per</th><th>Calls</th><th>Mean time</th><th class="col-bar" aria-hidden="true"></th></tr></thead>
+          <tbody>
+            <tr><td class="col-method">Incremental mapping</td><td class="col-left">captured frame</td><td>499</td><td>396.2&nbsp;ms</td><td class="col-bar"><i style="width:31.4%"></i></td></tr>
+            <tr><td class="col-method">Top-down map construction</td><td class="col-left">map / replan</td><td>542</td><td>10.38&nbsp;ms</td><td class="col-bar"><i style="width:0.8%"></i></td></tr>
+            <tr><td class="col-method">Candidate-view scoring</td><td class="col-left">local plan</td><td>41</td><td>372.6&nbsp;ms</td><td class="col-bar"><i style="width:29.5%"></i></td></tr>
+            <tr><td class="col-method">Target and route planning</td><td class="col-left">local plan</td><td>41</td><td>1263.3&nbsp;ms</td><td class="col-bar"><i style="width:100%"></i></td></tr>
+            <tr class="ours"><td class="col-method">Glance orientation selection</td><td class="col-left">transit frame</td><td>472</td><td class="best">42.51&nbsp;ms</td><td class="col-bar"><i style="width:3.4%"></i></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= BIBTEX -->
+<section class="section section-tint" id="bibtex">
+  <div class="wrap narrow">
+    <p class="eyebrow">Citation</p>
+    <h2 class="h2">BibTeX</h2>
+    <div class="bib">
+      <button type="button" class="copy" id="copy-bib" aria-label="Copy BibTeX">Copy</button>
+<!-- TODO: replace authors / venue / year once the paper is public -->
+<pre><code id="bib-text">@article{glancegs2026,
+  title   = {GlanceGS: Active Glancing on the Move for
+             Gaussian Splatting Reconstruction},
+  author  = {lcf},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>GlanceGS project page. Scenes from Gibson, Matterport3D and HM3D, used under their dataset terms.</p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>

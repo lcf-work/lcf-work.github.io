@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaofan Lv</title>
+<meta name="description" content="Chaofan Lv, Beihang University. Project pages on 3D Gaussian Splatting, active reconstruction and robot simulation, plus interactive reading notes.">
+<meta property="og:title" content="Chaofan Lv">
+<meta property="og:description" content="Project pages: GlanceGS, insta360-3DR and studyspace.">
+<meta property="og:image" content="insta360-3DR/assets/page/img/viewer_poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314212a'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Arial' font-weight='700' font-size='14' fill='%2352c4d8'%3ECL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  /* Layout: one 880px column. Name block, then a list of project rows (thumbnail left, text right),
+     stacking on phones. Same cool neutrals and cyan as the insta360-3DR page so the sites read as one. */
+  --bg: #f2f5f6;
+  --surface: #ffffff;
+  --ink: #14212a;
+  --muted: #55646e;
+  --line: #d2dbdf;
+  --accent: #0a7186;
+  --chip: #e5ebee;
+  --font-body: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-head: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0d1317; --surface: #141e24; --ink: #e0e8ec; --muted: #94a4ae; --line: #28353d; --accent: #52c4d8; --chip: #1a262d; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--font-body);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.page { max-width: 880px; margin: 0 auto; padding-block: 72px 56px; }
+
+header h1 { font: 700 clamp(40px, 7vw, 60px)/1.05 var(--font-head); letter-spacing: -.03em; margin: 0; }
+header .affil { font: 500 19px/1.4 var(--font-head); color: var(--muted); margin: 12px 0 0; }
+header .intro { max-width: 36em; margin: 22px 0 0; font-size: 17px; }
+.contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.contact a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font: 500 14px/1 var(--font-body); }
+.contact a:hover { border-color: var(--accent); color: var(--accent); }
+.contact svg { width: 16px; height: 16px; }
+
+h2 { font: 600 13px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 64px 0 8px; }
+.projects { list-style: none; margin: 0; padding: 0; }
+.project { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding: 28px 0; border-top: 1px solid var(--line); }
+.project:last-child { border-bottom: 1px solid var(--line); }
+.thumb { display: block; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--chip); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.thumb:hover img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .thumb img { transition: none; } .thumb:hover img { transform: none; } }
+.project h3 { font: 600 23px/1.25 var(--font-head); margin: 0; letter-spacing: -.01em; }
+.project h3 a { color: var(--ink); text-decoration: none; }
+.project h3 a:hover { color: var(--accent); }
+.project .sub { font: 500 15.5px/1.5 var(--font-head); color: var(--muted); margin: 6px 0 0; text-wrap: balance; }
+.project p { margin: 10px 0 0; font-size: 15px; line-height: 1.7; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tags span { font: 500 12px/1 var(--font-body); padding: 5px 8px; border-radius: 5px; background: var(--chip); color: var(--muted); }
+.tags span.status { color: var(--accent); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font: 500 14.5px/1.4 var(--font-body); }
+.links a { text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+@media (max-width: 680px) {
+  .page { padding-block: 44px 40px; }
+  .project { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Chaofan Lv</h1>
+    <p class="affil">Beihang University</p>
+    <p class="intro">Project pages for my work on 3D Gaussian Splatting, active reconstruction and simulation-ready scene capture, along with a collection of interactive reading notes.</p>
+    <div class="contact">
+      <a href="https://github.com/lcf-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>GitHub</a>
+    </div>
+  </header>
+
+  <h2>Projects</h2>
+  <ul class="projects">
+    <li class="project">
+      <a class="thumb" href="GlanceGS/" aria-label="GlanceGS project page"><img src="GlanceGS/static/images/posters/hero.jpg" alt="Top-down view of a reconstructed indoor scene with the robot's path and highlighted regions it chose to observe" loading="lazy"></a>
+      <div>
+        <h3><a href="GlanceGS/">GlanceGS</a></h3>
+        <p class="sub">Active Glancing on the Move for Gaussian Splatting Reconstruction</p>
+        <p>While the robot drives, a pan-tilt camera glances toward the most informative reachable view, scored by Unified Information Gain on a 3D Gaussian Splatting map, so transit time becomes observation time.</p>
+        <div class="tags"><span class="status">Under review</span><span>Active reconstruction</span><span>3DGS</span><span>Robotics</span></div>
+        <div class="links"><a href="GlanceGS/">Project page</a><a href="GlanceGS/#video">Video</a></div>
+      </div>
+    </li>
+    <li class="project">
+      <a class="thumb" href="insta360-3DR/" aria-label="insta360-3DR project page"><img src="insta360-3DR/assets/page/img/viewer_poster.jpg" alt="Dense point cloud of a lab seen from above, with the 360° camera's path drawn in orange and cyan" loading="lazy"></a>
+      <div>
+        <h3><a href="insta360-3DR/">insta360-3DR</a></h3>
+        <p class="sub">From a 360° video to a walkable, simulation-ready indoor scene</p>
+        <p>One command turns a handheld Insta360 X5 video into a 3DGS scene, a metric triangle mesh and MuJoCo / Isaac Sim collision scenes. Floor and ceiling plane constraints remove the haze that low viewpoints otherwise see.</p>
+        <div class="tags"><span>3DGS</span><span>MVS</span><span>IMU scale</span><span>Robot simulation</span></div>
+        <div class="links"><a href="insta360-3DR/">Project page</a><a href="https://github.com/lcf-work/insta360-3DR">Code</a><a href="insta360-3DR/recon_pipeline.html">Technical report</a></div>
+      </div>
+    </li>
+    <li class="project">
+      <a class="thumb" href="https://lcf-work.github.io/public-study/" aria-label="studyspace"><img src="assets/studyspace.jpg" alt="The studyspace home page: cards for interactive reading notes on investing and reinforcement learning" loading="lazy"></a>
+      <div>
+        <h3><a href="https://lcf-work.github.io/public-study/">studyspace · 读书研习</a></h3>
+        <p class="sub">Interactive reading notes</p>
+        <p>Each note is a self-contained interactive page: guides to investing classics, a history reading, and hands-on reinforcement learning tutorials (Monte Carlo methods, PPO) that train in the browser.</p>
+        <div class="tags"><span>Investing</span><span>History</span><span>Reinforcement learning</span></div>
+        <div class="links"><a href="https://lcf-work.github.io/public-study/">Site</a><a href="https://github.com/lcf-work/public-study">Code</a></div>
+      </div>
+    </li>
+  </ul>
+
+  <footer>© 2026 Chaofan Lv</footer>
+</div>
+</body>
+</html>
